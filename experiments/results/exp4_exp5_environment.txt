@@ -1,0 +1,9 @@
+OS: Windows-11-10.0.26200-SP0 (AMD64)
+CPU: Intel64 Family 6 Model 154 Stepping 4, GenuineIntel; 12 logical processors
+Interpreter: CPython 3.12.14
+Timer: perf_counter; 2 warm-ups and 7 timed runs per cell
+Runtime excludes input generation, correctness oracles, observers, drawing, and CSV writes.
+GC disabled during each measured call; output materialization and algorithm counters included.
+Exp4 includes event construction and pushes; excludes empty queue creation and cancellation.
+Exp4 extraction includes lazy deletion and result materialization; expiry checks are untimed.
+Exp5 includes comparator wrappers and ordered output; comparison counting ran separately.

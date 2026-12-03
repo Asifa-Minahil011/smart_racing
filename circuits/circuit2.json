@@ -1,0 +1,296 @@
+{
+  "name": "Circuit 2 - Crossing",
+  "start": 0,
+  "finish": 0,
+  "laps": 2,
+  "vertices": [
+    {
+      "id": 0,
+      "x": 110,
+      "y": 270,
+      "type": "Start"
+    },
+    {
+      "id": 1,
+      "x": 160,
+      "y": 130,
+      "type": "Checkpoint",
+      "checkpoint_order": 1
+    },
+    {
+      "id": 2,
+      "x": 265,
+      "y": 75,
+      "type": "Checkpoint",
+      "checkpoint_order": 2
+    },
+    {
+      "id": 3,
+      "x": 365,
+      "y": 135,
+      "type": "Checkpoint",
+      "checkpoint_order": 3
+    },
+    {
+      "id": 4,
+      "x": 410,
+      "y": 250,
+      "type": "Checkpoint",
+      "checkpoint_order": 4
+    },
+    {
+      "id": 5,
+      "x": 350,
+      "y": 365,
+      "type": "Checkpoint",
+      "checkpoint_order": 5
+    },
+    {
+      "id": 6,
+      "x": 245,
+      "y": 415,
+      "type": "Checkpoint",
+      "checkpoint_order": 6
+    },
+    {
+      "id": 7,
+      "x": 150,
+      "y": 375,
+      "type": "Checkpoint",
+      "checkpoint_order": 7
+    },
+    {
+      "id": 8,
+      "x": 220,
+      "y": 290,
+      "type": "Checkpoint",
+      "checkpoint_order": 8
+    },
+    {
+      "id": 9,
+      "x": 280,
+      "y": 230,
+      "type": "Checkpoint",
+      "checkpoint_order": 9
+    },
+    {
+      "id": 10,
+      "x": 245,
+      "y": 165,
+      "type": "Checkpoint",
+      "checkpoint_order": 10
+    },
+    {
+      "id": 11,
+      "x": 325,
+      "y": 70,
+      "type": "FuelStation"
+    },
+    {
+      "id": 12,
+      "x": 340,
+      "y": 435,
+      "type": "NitroPickup"
+    },
+    {
+      "id": 13,
+      "x": 130,
+      "y": 295,
+      "type": "FuelStation"
+    },
+    {
+      "id": 14,
+      "x": 470,
+      "y": 275,
+      "type": "DeadEnd"
+    },
+    {
+      "id": 15,
+      "x": 170,
+      "y": 218,
+      "type": "Intersection"
+    },
+    {
+      "id": 16,
+      "x": 325,
+      "y": 200,
+      "type": "Intersection"
+    }
+  ],
+  "edges": [
+    {
+      "id": 0,
+      "from": 0,
+      "to": 1,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 1,
+      "from": 1,
+      "to": 2,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 2,
+      "from": 2,
+      "to": 3,
+      "difficulty": 3,
+      "fuel_cost": 3.75
+    },
+    {
+      "id": 3,
+      "from": 3,
+      "to": 4,
+      "difficulty": 4,
+      "fuel_cost": 4.4
+    },
+    {
+      "id": 4,
+      "from": 4,
+      "to": 5,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 5,
+      "from": 5,
+      "to": 6,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 6,
+      "from": 6,
+      "to": 7,
+      "difficulty": 3,
+      "fuel_cost": 3.75
+    },
+    {
+      "id": 7,
+      "from": 7,
+      "to": 8,
+      "difficulty": 4,
+      "fuel_cost": 4.4
+    },
+    {
+      "id": 8,
+      "from": 8,
+      "to": 9,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 9,
+      "from": 9,
+      "to": 10,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 10,
+      "from": 10,
+      "to": 0,
+      "difficulty": 3,
+      "fuel_cost": 3.75
+    },
+    {
+      "id": 11,
+      "from": 2,
+      "to": 11,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 12,
+      "from": 11,
+      "to": 3,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 13,
+      "from": 5,
+      "to": 12,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 14,
+      "from": 12,
+      "to": 6,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 15,
+      "from": 7,
+      "to": 13,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 16,
+      "from": 13,
+      "to": 8,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 17,
+      "from": 4,
+      "to": 14,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 18,
+      "from": 1,
+      "to": 15,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 19,
+      "from": 15,
+      "to": 8,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 20,
+      "from": 3,
+      "to": 16,
+      "difficulty": 2,
+      "fuel_cost": 3.1
+    },
+    {
+      "id": 21,
+      "from": 16,
+      "to": 9,
+      "difficulty": 1,
+      "fuel_cost": 2.45
+    },
+    {
+      "id": 22,
+      "from": 2,
+      "to": 3,
+      "difficulty": 5,
+      "fuel_cost": 5,
+      "directed": true,
+      "is_shortcut": true,
+      "base_time": 5
+    },
+    {
+      "id": 23,
+      "from": 5,
+      "to": 6,
+      "difficulty": 5,
+      "fuel_cost": 5,
+      "directed": true,
+      "is_shortcut": true,
+      "base_time": 5
+    }
+  ]
+}
