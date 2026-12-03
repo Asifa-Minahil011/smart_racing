@@ -1,10 +1,10 @@
 """Deterministic event scheduling and independent temporary effects."""
-import heapq
 import math
 from dataclasses import dataclass
 from itertools import count
 
 from src.counters import Counters, notify
+from src.heap import MinHeap
 from src.graph import BLOCKED, OPEN, FUEL_STATION, NITRO_PICKUP
 
 PRIORITY = {"blockage": 1, "shortcut": 2, "oil": 3, "speed": 4, "fuel": 5, "nitro": 6}
@@ -30,7 +30,7 @@ class Event:
 
 class EventQueue:
     def __init__(self, observer=None):
-        self.heap = []
+        self.heap = MinHeap()
         self.pending = {}
         self.sequence = count()
         self.counters = Counters()
@@ -41,7 +41,7 @@ class EventQueue:
             raise ValueError("Event time must be finite and non-negative")
         event = Event(time, priority, next(self.sequence), kind, target, value, duration, expires)
         self.pending[event.sequence] = event
-        heapq.heappush(self.heap, (event.key, event))
+        self.heap.push((event.key, event))
         self.counters.heap_push += 1
         notify(self.observer, "push", key=event.key, kind=kind, target=target)
         return event.sequence
@@ -55,16 +55,16 @@ class EventQueue:
         return True
 
     def _take(self):
-        _, event = heapq.heappop(self.heap)
+        _, event = self.heap.pop()
         del self.pending[event.sequence]
         self.counters.heap_pop += 1
         notify(self.observer, "discard" if event.cancelled else "pop", key=event.key, kind=event.kind)
         return event
 
     def peek(self):
-        while self.heap and self.heap[0][1].cancelled:
+        while self.heap and self.heap.peek()[1].cancelled:
             self._take()
-        return self.heap[0][1] if self.heap else None
+        return self.heap.peek()[1] if self.heap else None
 
     def pop(self):
         return self._take() if self.peek() is not None else None

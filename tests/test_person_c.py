@@ -219,3 +219,22 @@ def test_ten_place_points_and_finished_only_scoring():
     series = Championship([small_circuit(fuel=200)], roster)
     series.start().run()
     assert all(points == 0 for _, points in series.record())
+
+def test_live_projection_leaves_awards_unrecorded_and_uses_same_rank_order():
+    series = Championship([small_circuit(), small_circuit()])
+    race = series.start()
+    race.advance(0)
+    assert [row.points for row in series.projected_leaders(3)] == [25, 18, 15]
+    assert all(entry.points == 0 for entry in series.entries.values())
+    race.run()
+    projected = series.projected_leaders(4)
+    assert not series.rounds
+    series.record()
+    assert projected == series.standings()
+
+def test_projection_excludes_racers_that_run_out_of_time():
+    series = Championship([small_circuit()])
+    race = series.start()
+    race.limit = 1
+    race.run()
+    assert all(row.points == 0 for row in series.projected_leaders(4))

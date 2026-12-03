@@ -11,13 +11,13 @@ Procedure. For n in 100, 1,000 and 10,000, generate n events with seed 4724 + n,
 
 | Events | Cancelled | Returned | Pushes | Pops | Insert ms | Extract ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 10 | 90 | 100 | 100 | 0.104 | 0.092 |
-| 1000 | 100 | 900 | 1000 | 1000 | 1.113 | 1.089 |
-| 10000 | 1000 | 9000 | 10000 | 10000 | 13.427 | 20.001 |
+| 100 | 10 | 90 | 100 | 100 | 0.143 | 0.293 |
+| 1000 | 100 | 900 | 1000 | 1000 | 1.585 | 4.743 |
+| 10000 | 1000 | 9000 | 10000 | 10000 | 19.441 | 87.291 |
 
 The expiry fixture cancelled an oil event before firing, then activated two overlapping oil effects and one speed restriction. Observed oil penalty / speed cap by simulated second were t=0: 3/none; t=1: 3/0.5; t=2: 2/0.5; t=3: 2/none; t=4: 0.0/none. The reference matched at every timestamp. The 10,000-event dataset had 5101 records beyond the first in their identical timestamp/priority groups, so sequence was exercised directly.
 
-Interpretation. Push and physical-pop counts tracked n exactly. At the largest size, draining was slower than insertion because it traversed the full heap and materialized results. The theoretical worst-case cost for n pushes or n physical extractions is O(n log n). The dataset has a fixed 10% cancellation rate and represents queue calls, with graph mutations and route searches outside the timed region. Timing variation and one host limit generalization. The tested queue ordered all live events and retained overlap semantics in the untimed fixture.
+Interpretation. Push and physical-pop counts tracked n exactly. At the largest size, draining was slower than insertion because it traversed the full heap and materialized results. The largest workload used 239098 heap comparisons and 119309 swaps across insertion and extraction. The theoretical worst-case cost for n pushes or n physical extractions is O(n log n). The dataset has a fixed 10% cancellation rate and represents queue calls, with graph mutations and route searches outside the timed region. Timing variation and one host limit generalization. The tested queue ordered all live events and retained overlap semantics in the untimed fixture.
 
 ## Experiment 5 · Sorting and top-k
 
@@ -29,29 +29,29 @@ Random-input scaling. Time is in milliseconds.
 
 | n | Method | k | Mean ms | Median ms | SD ms | Comparisons |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100 | merge | 100 | 0.289 | 0.272 | 0.029 | 545 |
-| 100 | quick | 100 | 0.383 | 0.382 | 0.003 | 1198 |
-| 100 | heap | 100 | 0.445 | 0.441 | 0.014 | 1048 |
-| 100 | top-k | 5 | 0.095 | 0.094 | 0.003 | 157 |
-| 100 | top-k | 90 | 0.358 | 0.244 | 0.174 | 751 |
-| 1000 | merge | 1000 | 5.536 | 5.938 | 1.410 | 8720 |
-| 1000 | quick | 1000 | 6.919 | 6.322 | 1.164 | 18228 |
-| 1000 | heap | 1000 | 8.145 | 8.212 | 1.001 | 16829 |
-| 1000 | top-k | 5 | 0.773 | 0.745 | 0.068 | 1096 |
-| 1000 | top-k | 900 | 4.112 | 3.548 | 0.786 | 10785 |
-| 10000 | merge | 10000 | 69.368 | 69.389 | 6.600 | 120468 |
-| 10000 | quick | 10000 | 113.051 | 111.604 | 7.572 | 240033 |
-| 10000 | heap | 10000 | 140.871 | 137.437 | 11.605 | 235549 |
-| 10000 | top-k | 5 | 7.324 | 7.210 | 0.285 | 10121 |
-| 10000 | top-k | 9000 | 60.082 | 54.532 | 9.094 | 141820 |
+| 100 | merge | 100 | 0.335 | 0.238 | 0.136 | 545 |
+| 100 | quick | 100 | 0.346 | 0.333 | 0.020 | 1198 |
+| 100 | heap | 100 | 0.399 | 0.376 | 0.064 | 1048 |
+| 100 | top-k | 5 | 0.108 | 0.102 | 0.015 | 158 |
+| 100 | top-k | 90 | 0.456 | 0.457 | 0.008 | 1056 |
+| 1000 | merge | 1000 | 3.852 | 3.621 | 0.628 | 8720 |
+| 1000 | quick | 1000 | 7.365 | 6.401 | 2.151 | 18228 |
+| 1000 | heap | 1000 | 9.404 | 8.887 | 1.987 | 16829 |
+| 1000 | top-k | 5 | 0.965 | 0.880 | 0.127 | 1105 |
+| 1000 | top-k | 900 | 10.438 | 10.303 | 1.207 | 16898 |
+| 10000 | merge | 10000 | 73.661 | 74.026 | 3.137 | 120468 |
+| 10000 | quick | 10000 | 103.753 | 104.082 | 6.758 | 240033 |
+| 10000 | heap | 10000 | 157.450 | 144.229 | 38.865 | 235549 |
+| 10000 | top-k | 5 | 9.470 | 9.483 | 0.597 | 10117 |
+| 10000 | top-k | 9000 | 144.383 | 144.251 | 14.724 | 235822 |
 
 All input shapes at n = 10,000. Cells show mean milliseconds.
 
 | Input shape | Merge | Quick | Heap | Top 5 | Top 9,000 |
 | --- | --- | --- | --- | --- | --- |
-| random | 69.368 | 113.051 | 140.871 | 7.324 | 60.082 |
-| sorted | 44.919 | 88.044 | 135.309 | 9.738 | 69.006 |
-| reverse | 98.071 | 92.474 | 126.544 | 19.729 | 53.832 |
-| duplicate-heavy | 65.272 | 93.053 | 159.347 | 8.892 | 60.270 |
+| random | 73.661 | 103.753 | 157.450 | 9.470 | 144.383 |
+| sorted | 46.909 | 90.968 | 130.622 | 10.012 | 175.634 |
+| reverse | 43.100 | 90.168 | 125.962 | 33.937 | 151.644 |
+| duplicate-heavy | 70.007 | 107.904 | 132.552 | 9.194 | 165.304 |
 
-Interpretation. At 10,000 records, top five beat Merge Sort in 4 of four input shapes. At k = 9,000 the heap was slower than Merge Sort in 1 of four shapes. A larger k adds heap maintenance and ordered extraction. Input order affects replacement frequency: reverse-ranked input gives each later record a chance to replace a current winner. Sorting counters also vary by input order, especially the merge comparisons on already ordered input. The asymptotic bounds in the design section and these measured timings describe different properties. One interpreter, one seeded input per cell, and a ten-racer gameplay limit mean these large datasets illustrate scaling and cannot predict every real race. All full rankings and top-k prefixes matched their reference.
+Interpretation. At 10,000 records, top five beat Merge Sort in 4 of four input shapes. At k = 9,000 the heap was slower than Merge Sort in 4 of four shapes. A larger k adds heap maintenance and ordered extraction. Input order affects replacement frequency: reverse-ranked input gives each later record a chance to replace a current winner. Sorting counters also vary by input order, especially the merge comparisons on already ordered input. The asymptotic bounds in the design section and these measured timings describe different properties. One interpreter, one seeded input per cell, and a ten-racer gameplay limit mean these large datasets illustrate scaling and cannot predict every real race. All full rankings and top-k prefixes matched their reference.

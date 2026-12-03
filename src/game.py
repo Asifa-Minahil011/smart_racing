@@ -287,6 +287,8 @@ class Game:
                      else {True: "available", False: "unavailable"})
             self.label(f"{time:5.1f} s   {kind} #{target}   {state.get(value, value) if isinstance(value, bool) else value}",
                        845, 448 + 29 * i, DIM, self.small, 369)
+        projected = ", ".join(row.name for row in self.series.projected_leaders(3))
+        self.label(f"Projected top 3   {projected}", 845, 603, ACCENT, self.small, 369)
         human = race.racers[0]
         queued = ("   •   Nitro queued" if human.boost_requested else "")
         queued += ("   •   Refuel queued" if human.refuel_requested else "")

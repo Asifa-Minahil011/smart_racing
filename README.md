@@ -22,7 +22,7 @@ roads automatically and choose their next edge at a junction.
 | P | Pause / resume |
 | Esc | Return to the Main Menu |
 
-The dashboard offers Merge, Quick, and Heap Sort, plus adjustable live top-k.
+The racing screen shows projected top three. The dashboard offers Merge, Quick, and Heap Sort, plus adjustable top-k. The event queue and top-k use the array-backed min-heap from the original Person C draft.
 Use Up/Down to select a Lab algorithm and Left/Right to review its steps.
 
 ```powershell

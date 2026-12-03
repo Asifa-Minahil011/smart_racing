@@ -1,8 +1,8 @@
 """Championship order and the algorithms shared by gameplay and the Lab."""
-import heapq
 from dataclasses import dataclass
 
 from src.counters import notify
+from src.heap import MinHeap
 
 POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
 
@@ -112,13 +112,13 @@ def top_k(rows, k, stats=None, observer=None):
     """Keep the worst of the current winners at the root of a size-k heap."""
     if k <= 0:
         return []
-    heap = []
+    heap = MinHeap()
     for row in rows:
         item = Ranked(row, stats, observer, reverse=True)
         if len(heap) < k:
-            heapq.heappush(heap, item)
+            heap.push(item)
             notify(observer, "push", racer=row.racer_id)
-        elif heap[0] < item:
-            dropped = heapq.heapreplace(heap, item)
+        elif heap.peek() < item:
+            dropped = heap.replace_top(item)
             notify(observer, "replace", added=row.racer_id, removed=dropped.row.racer_id)
-    return [heapq.heappop(heap).row for _ in range(len(heap))][::-1]
+    return [heap.pop().row for _ in range(len(heap))][::-1]

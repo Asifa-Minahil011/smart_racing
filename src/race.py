@@ -349,15 +349,19 @@ class Race:
         if not self.finished:
             raise RuntimeError("Race is in progress")
 
+        return self.classification()
+
+    def classification(self):
+        """Current positions, including racers still on course."""
         def key(racer):
             if racer.finish is not None:
                 return 0, racer.finish, racer.id
             progress = min(racer.checkpoint, len(self.circuit.checkpoints))
-            elapsed = racer.stopped if racer.stopped is not None else self.limit
+            elapsed = racer.stopped if racer.stopped is not None else self.clock
             return 1, -racer.laps, -progress, elapsed, racer.id
 
         return [Result(r.id, r.name, position, r.finish, r.best_lap, r.laps,
                        min(r.checkpoint, len(self.circuit.checkpoints)) if r.finish is None else 0,
                        r.finish if r.finish is not None else
-                       (r.stopped if r.stopped is not None else self.limit))
+                       (r.stopped if r.stopped is not None else self.clock))
                 for position, r in enumerate(sorted(self.racers, key=key), 1)]

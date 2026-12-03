@@ -1,4 +1,6 @@
 """Race results, point awards and a live standings snapshot."""
+from dataclasses import replace
+
 from src.rankings import Entry, POINTS, heap_sort, merge_sort, quick_sort, top_k
 from src.race import Race, ROSTER
 
@@ -46,3 +48,23 @@ class Championship:
 
     def leaders(self, k):
         return top_k(self.entries.values(), k)
+
+    def projected_leaders(self, k):
+        """Show who would lead if currently active racers held their positions."""
+        if self.race is None:
+            return self.leaders(k)
+        active = set() if self.race.finished else {racer.id for racer in self.race.racers if not racer.done}
+        return self._project(self.race.classification(), active, k)
+
+    def _project(self, results, active, k):
+        projection = []
+        for result in results:
+            previous = self.entries[result.racer_id]
+            scores = result.finish is not None or result.racer_id in active
+            points = POINTS[result.position - 1] + result.bonus_points if scores else 0
+            projection.append(replace(previous,
+                                      points=previous.points + points,
+                                      wins=previous.wins + int(scores and result.position == 1),
+                                      positions=previous.positions + result.position,
+                                      best_lap=min(previous.best_lap, result.best_lap)))
+        return top_k(projection, k)

@@ -98,6 +98,7 @@ def experiment4():
         mark_cancelled(queue, n)
         assert pop_events(queue) == expected
         counts = queue.counters
+        heap_counts = queue.heap.ops()
         assert counts.heap_push == counts.heap_pop == n
         inserts, extracts = [], []
         for repetition in range(-WARMUPS, REPEATS):
@@ -112,6 +113,7 @@ def experiment4():
                 extracts.append(extraction)
         base = {"n": n, "cancelled": len(range(0, n, 10)), "visible_pops": len(expected),
                 "heap_pushes": counts.heap_push, "physical_pops": counts.heap_pop,
+                "heap_comparisons": heap_counts["comparisons"], "heap_swaps": heap_counts["swaps"],
                 "timestamp_ties": n - len({row[0] for row in records}),
                 "timestamp_priority_ties": n - len({row[:2] for row in records})}
         for operation, timings in (("insert", inserts), ("extract", extracts)):
