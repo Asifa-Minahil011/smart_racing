@@ -1,0 +1,12 @@
+Date:       2026-12-03 20:36
+OS:         Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+CPU:        x86_64  (2 logical cores)
+Python:     3.13.18 (CPython)
+Timer:      time.perf_counter()
+Procedure:  1 warm-up run(s), then 7 timed runs per instance
+Excluded:   graph construction, CostModel construction, rendering, file I/O, correctness checks
+Included:   the algorithm's own queue/heap/dictionary initialisation
+GC:         Python garbage collector disabled during timed runs (as timeit does)
+Counters:   collected in a separate untimed run
+Experiment: Knapsack DP, Greedy, exhaustive checker, refuelling DP.
+Timed: knapsack_dp / greedy_select calls only (item generation, exhaustive checks and DP-state counting are untimed).

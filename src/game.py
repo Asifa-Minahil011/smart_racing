@@ -11,7 +11,11 @@ from src.graph import BLOCKED
 from src.loader import load_circuit
 from src.rankings import top_k
 from src.race import Race
-from src.routing import astar, dijkstra
+from src.generator import GenConfig, generate
+from src.mst import kruskal
+from src.resources import (ResourceCounters, SUPPLIED_EXAMPLE, greedy_select, knapsack_dp,
+                           lab_knapsack_input, recommend)
+from src.routing import astar, dijkstra, plan_route
 from src.search import bfs_path, dfs_traversal
 from src.ui_explorer import Explorer, H, W, VCOL, draw_dashed, fit
 
@@ -23,7 +27,8 @@ TEXT = (240, 245, 252)
 DIM = (167, 185, 208)
 ACCENT = (72, 227, 181)
 CAR_COLORS = (ACCENT, (255, 188, 91), (245, 117, 156), (111, 177, 255))
-LABS = ("BFS", "DFS", "Dijkstra", "A*", "Event queue", "Merge", "Quick", "Heap", "Top-k")
+LABS = ("BFS", "DFS", "Dijkstra", "A*", "Knapsack DP", "Greedy", "Refuel DP", "Kruskal MST",
+        "Backtracking", "Event queue", "Merge", "Quick", "Heap", "Top-k")
 
 
 class Game:
@@ -131,7 +136,28 @@ class Game:
         def observe(event, data):
             self.trace.append((event, data))
 
-        if name == "Event queue":
+        if name in ("Knapsack DP", "Greedy", "Refuel DP"):
+            plan = plan_route(graph, CostModel(graph), circuit.start, 0, circuit.finish)
+            rc = ResourceCounters()
+            if name == "Refuel DP":
+                recommend(graph, plan, laps=circuit.laps, counters=rc, observer=observe) if plan else None
+            else:
+                items, budget, cap, source = lab_knapsack_input(graph, plan, circuit.laps)
+                observe("input", {"source": source, "budget": budget,
+                                  "items": [(i.id, i.cost, i.benefit) for i in items]})
+                (knapsack_dp if name == "Knapsack DP" else greedy_select)(
+                    items, budget, cap, rc, observe)
+            self.lab_stats = rc.as_dict()
+        elif name == "Kruskal MST":
+            roads = [(e.from_v, e.to_v, e.distance) for e in graph.edges.values()]
+            kruskal(graph.vertices, roads, counters, observe)
+            self.lab_stats = counters.as_dict()
+        elif name == "Backtracking":
+            report = generate(1 + self.index, GenConfig(), observer=observe)
+            self.lab_stats = report.counters.as_dict()
+            self.lab_stats["accepted"] = report.accepted
+            self.lab_stats["attempts"] = len(report.attempts)
+        elif name == "Event queue":
             race = Race(circuit, observer=observe)
             race.run()
             self.lab_stats = race.events.queue.counters.as_dict()
@@ -329,7 +355,7 @@ class Game:
         self.header("Algorithm Lab", self.circuits[self.index].name +
                     "   •   ↑ ↓ Select algorithm   •   ← → Step")
         for i, name in enumerate(LABS):
-            self.label(name, 45, 137 + i * 46, ACCENT if i == self.lab_index else TEXT)
+            self.label(name, 45, 137 + i * 34, ACCENT if i == self.lab_index else TEXT)
         if self.trace:
             self.label(f"Step {self.trace_index + 1} / {len(self.trace)}", 283, 138, ACCENT)
             first = max(0, self.trace_index - 7)
