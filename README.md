@@ -33,6 +33,20 @@ python -m experiments.exp4_exp5
 See [Person C technical report](docs/person_c_report.md) and the
 [measured results](docs/person_c_experiments.md). The scripts write raw CSVs
 and summaries under experiments/results. This branch includes the race,
-ranking, championship, screens and two additional track fixtures. The
-resource recommendation panel and generated-track pipeline still require
-the rest of the team's integration.
+ranking, championship, screens and two additional track fixtures.
+
+
+## Person B: resources, track generation and Algorithm Lab entries
+
+The Route Planner (press **L** for the lap plan) shows the resource
+recommendation: refuel DP stops, spare detour fuel and the nitro pickups chosen
+by Knapsack DP and Greedy. The Algorithm Lab also steps through Knapsack DP,
+Greedy, Refuel DP, Kruskal MST and Backtracking.
+
+```powershell
+python -m src.generator 1                # write a validated generated track + one rejected track to circuits_generated/
+python -m experiments.exp3_dp_greedy     # Experiment 3 (add --quick for a short run)
+python -m pytest -q tests/test_resources.py tests/test_generator.py tests/test_exp3.py
+```
+
+See [Person B technical report](docs/person_b_report.md).

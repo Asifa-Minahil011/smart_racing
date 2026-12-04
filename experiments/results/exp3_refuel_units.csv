@@ -1,0 +1,4 @@
+circuit,unit,stops,capacity_units,states,transitions,feasible,extra_time_s,fuel_bought,time_ms
+1,1.0,37,100,2168,68365,True,774.9,641.0,11.5
+1,0.5,37,200,4497,283578,True,717.6,590.5,45.9
+1,0.25,37,400,9023,1130849,True,645.5,548.2,189.0

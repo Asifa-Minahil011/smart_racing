@@ -1,0 +1,350 @@
+{
+ "name": "Generated 1 (MST only)",
+ "start": 10,
+ "finish": 10,
+ "laps": 2,
+ "vertices": [
+  {
+   "id": 0,
+   "x": 207,
+   "y": 477,
+   "type": "Checkpoint",
+   "checkpoint_order": 1
+  },
+  {
+   "id": 1,
+   "x": 711,
+   "y": 192,
+   "type": "Intersection"
+  },
+  {
+   "id": 2,
+   "x": 496,
+   "y": 286,
+   "type": "Intersection"
+  },
+  {
+   "id": 3,
+   "x": 621,
+   "y": 449,
+   "type": "Intersection"
+  },
+  {
+   "id": 4,
+   "x": 175,
+   "y": 84,
+   "type": "Checkpoint",
+   "checkpoint_order": 6
+  },
+  {
+   "id": 5,
+   "x": 769,
+   "y": 278,
+   "type": "FuelStation"
+  },
+  {
+   "id": 6,
+   "x": 710,
+   "y": 71,
+   "type": "NitroPickup"
+  },
+  {
+   "id": 7,
+   "x": 456,
+   "y": 416,
+   "type": "Intersection"
+  },
+  {
+   "id": 8,
+   "x": 283,
+   "y": 524,
+   "type": "Checkpoint",
+   "checkpoint_order": 2
+  },
+  {
+   "id": 9,
+   "x": 821,
+   "y": 85,
+   "type": "Intersection"
+  },
+  {
+   "id": 10,
+   "x": 120,
+   "y": 330,
+   "type": "Start"
+  },
+  {
+   "id": 11,
+   "x": 851,
+   "y": 253,
+   "type": "NitroPickup"
+  },
+  {
+   "id": 12,
+   "x": 273,
+   "y": 273,
+   "type": "Checkpoint",
+   "checkpoint_order": 4
+  },
+  {
+   "id": 13,
+   "x": 123,
+   "y": 176,
+   "type": "Intersection"
+  },
+  {
+   "id": 14,
+   "x": 286,
+   "y": 181,
+   "type": "Checkpoint",
+   "checkpoint_order": 5
+  },
+  {
+   "id": 15,
+   "x": 332,
+   "y": 80,
+   "type": "Checkpoint",
+   "checkpoint_order": 7
+  },
+  {
+   "id": 16,
+   "x": 614,
+   "y": 159,
+   "type": "Checkpoint",
+   "checkpoint_order": 9
+  },
+  {
+   "id": 17,
+   "x": 894,
+   "y": 483,
+   "type": "FuelStation"
+  },
+  {
+   "id": 18,
+   "x": 197,
+   "y": 230,
+   "type": "Intersection"
+  },
+  {
+   "id": 19,
+   "x": 764,
+   "y": 392,
+   "type": "Checkpoint",
+   "checkpoint_order": 10
+  },
+  {
+   "id": 20,
+   "x": 343,
+   "y": 352,
+   "type": "Checkpoint",
+   "checkpoint_order": 3
+  },
+  {
+   "id": 21,
+   "x": 806,
+   "y": 476,
+   "type": "Intersection"
+  },
+  {
+   "id": 22,
+   "x": 400,
+   "y": 281,
+   "type": "FuelStation"
+  },
+  {
+   "id": 23,
+   "x": 492,
+   "y": 84,
+   "type": "Checkpoint",
+   "checkpoint_order": 8
+  }
+ ],
+ "edges": [
+  {
+   "id": 0,
+   "from": 0,
+   "to": 8,
+   "distance": 89.36,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 1,
+   "from": 0,
+   "to": 10,
+   "distance": 170.82,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 2,
+   "from": 1,
+   "to": 5,
+   "distance": 103.74,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 3,
+   "from": 1,
+   "to": 6,
+   "distance": 121.01,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 4,
+   "from": 1,
+   "to": 16,
+   "distance": 102.46,
+   "difficulty": 2,
+   "is_shortcut": false
+  },
+  {
+   "id": 5,
+   "from": 2,
+   "to": 22,
+   "distance": 96.14,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 6,
+   "from": 3,
+   "to": 19,
+   "distance": 153.95,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 7,
+   "from": 4,
+   "to": 13,
+   "distance": 105.68,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 8,
+   "from": 5,
+   "to": 11,
+   "distance": 85.73,
+   "difficulty": 2,
+   "is_shortcut": false
+  },
+  {
+   "id": 9,
+   "from": 5,
+   "to": 19,
+   "distance": 114.11,
+   "difficulty": 4,
+   "is_shortcut": false
+  },
+  {
+   "id": 10,
+   "from": 6,
+   "to": 9,
+   "distance": 111.88,
+   "difficulty": 2,
+   "is_shortcut": false
+  },
+  {
+   "id": 11,
+   "from": 7,
+   "to": 20,
+   "distance": 129.87,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 12,
+   "from": 10,
+   "to": 18,
+   "distance": 126.22,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 13,
+   "from": 12,
+   "to": 14,
+   "distance": 92.92,
+   "difficulty": 2,
+   "is_shortcut": false
+  },
+  {
+   "id": 14,
+   "from": 12,
+   "to": 18,
+   "distance": 87.33,
+   "difficulty": 2,
+   "is_shortcut": false
+  },
+  {
+   "id": 15,
+   "from": 12,
+   "to": 20,
+   "distance": 105.56,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 16,
+   "from": 13,
+   "to": 18,
+   "distance": 91.61,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 17,
+   "from": 14,
+   "to": 15,
+   "distance": 110.99,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 18,
+   "from": 15,
+   "to": 23,
+   "distance": 160.05,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 19,
+   "from": 16,
+   "to": 23,
+   "distance": 143.21,
+   "difficulty": 3,
+   "is_shortcut": false
+  },
+  {
+   "id": 20,
+   "from": 17,
+   "to": 21,
+   "distance": 88.28,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 21,
+   "from": 19,
+   "to": 21,
+   "distance": 93.92,
+   "difficulty": 1,
+   "is_shortcut": false
+  },
+  {
+   "id": 22,
+   "from": 20,
+   "to": 22,
+   "distance": 91.05,
+   "difficulty": 3,
+   "is_shortcut": false
+  }
+ ],
+ "obstacles": [],
+ "seed": 1
+}

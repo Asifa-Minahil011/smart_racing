@@ -18,6 +18,7 @@ from src.cost import PRESETS, CostModel
 from src.counters import Counters
 from src.graph import BLOCKED, RESTRICTED
 from src.loader import load_circuit
+from src.resources import recommend, verify_recommendation
 from src.routing import astar, dijkstra, evaluate_route, plan_route
 from src.search import (alternative_routes, bfs_path, connected_components,
                         dead_ends, dfs_traversal, find_cycle,
@@ -116,6 +117,7 @@ class Explorer:
         g = self.circuit.graph
         self.model = CostModel(g, self.preset)
         self.route = self.plan = self.cycle = None
+        self.rec = None
         self.alts, self.visited = [], set()
         self.counters = self.optimal = self.cmp = None
         self.dfs_order, self.deadends, self.components = [], [], []
@@ -128,6 +130,9 @@ class Explorer:
             self.counters = Counters()
             self.plan = plan_route(g, self.model, self.start, 0, fin, algo,
                                    counters=self.counters)
+            if self.plan is not None:
+                # Person B: DP/greedy resource recommendation for this lap plan
+                self.rec = recommend(g, self.plan, laps=self.circuit.laps)
             return
         if self.dest is None:
             return
@@ -423,14 +428,47 @@ class Explorer:
             screen.blit(self.small.render(fit(self.small, text, pw), True, color), (PANEL_X, y))
             y += 17
 
-        box = pygame.Rect(PANEL_X, H - 100, pw, 88)
+        self._resource_box(screen, pw)
+
+
+    def _resource_box(self, screen, pw):
+        """Resource recommendation panel (Person B): refuel DP plan, spare
+        detour budget, and the nitro pickups chosen by knapsack DP vs greedy.
+        Shown for the lap plan, before the race."""
+        box = pygame.Rect(PANEL_X, H - 126, pw, 114)
         pygame.draw.rect(screen, (45, 49, 60), box, border_radius=4)
         pygame.draw.rect(screen, (90, 96, 112), box, 1, border_radius=4)
-        screen.blit(self.small.render("Resource recommendations", True, TEXT),
-                    (box.x + 8, box.y + 8))
-        screen.blit(self.small.render("(DP / greedy panel: Person B)", True, DIM),
-                    (box.x + 8, box.y + 26))
-
+        lines = [("Resource recommendation (DP / greedy)", TEXT)]
+        rec = self.rec
+        if not self.lap_mode or rec is None:
+            lines.append(("Press L (Plan lap) to see fuel + nitro advice.", DIM))
+        elif not rec.feasible:
+            lines.append(("Refuel DP: NO feasible fuel plan for this race", BLOCK))
+            lines.append(("Route needs more fuel than stations can supply.", DIM))
+        else:
+            buys = rec.purchases()
+            total = sum(a for _, _, a in buys)
+            lines.append((f"Refuel DP: {len(buys)} stops, +{rec.refuel.time:.0f}s, "
+                          f"{total:.0f} fuel", ROUTE))
+            if buys:
+                shown = ", ".join(f"v{v}+{a:.0f}" for v, _, a in buys[:5])
+                lines.append((shown + (" ..." if len(buys) > 5 else ""), DIM))
+            else:
+                lines.append(("Start fuel is enough: no stop needed.", DIM))
+            lines.append((f"Spare detour fuel B={rec.budget}  max extra nitro={rec.max_items}", DIM))
+            if rec.items:
+                dp = ",".join(f"v{i}" for i in rec.dp.ids) or "none"
+                gr = ",".join(f"v{i}" for i in rec.greedy.ids) or "none"
+                lines.append((f"Nitro DP: {dp} ({rec.dp.benefit / 10:.1f}s)  "
+                              f"Greedy: {gr} ({rec.greedy.benefit / 10:.1f}s)",
+                              ALT if rec.greedy_gap == 0 else RESTR))
+            else:
+                lines.append(("Nitro: no pickup is worth its detour/fuel.", DIM))
+            if not verify_recommendation(rec):
+                lines.append(("WARNING: plan failed verification", BLOCK))
+        for i, (text, color) in enumerate(lines[:6]):
+            screen.blit(self.small.render(fit(self.small, text, pw - 12), True, color),
+                        (box.x + 8, box.y + 6 + i * 17))
 
 def run(files=None):
     pygame.init()
