@@ -50,3 +50,9 @@ python -m pytest -q tests/test_resources.py tests/test_generator.py tests/test_e
 ```
 
 See [Person B technical report](docs/person_b_report.md).
+
+The game uses the Python standard library and Pygame. Matplotlib draws
+experiment charts, and pytest runs the test suite. In Quick Race and
+Championship, the player follows a feasible resource recommendation while
+auto-refuel is enabled. If an upcoming road or stop is unavailable, the race
+uses its normal routing and recovery rules from the current position.
