@@ -90,6 +90,7 @@ class Game:
 
     def start(self):
         self.race = self.series.start(self.explorer.preset, self.explorer.circuit)
+        self.race.prepare_player_plan(self.explorer.plan)
         self.paused = False
         self.last_awards = []
         self.mode = "race"
@@ -212,10 +213,12 @@ class Game:
                 human.refuel_requested = True
             elif event.key == pygame.K_a:
                 self.race.auto_refuel = not self.race.auto_refuel
+                self.race.player_plan.clear()
                 human.waiting = False
             elif event.key == pygame.K_p:
                 self.paused = not self.paused
             elif event.key == pygame.K_TAB:
+                self.race.player_plan.clear()
                 names = list(PRESETS)
                 self.race.player_preset = names[(names.index(self.race.player_preset) + 1) % len(names)]
                 human.waiting = False

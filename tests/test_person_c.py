@@ -238,3 +238,42 @@ def test_projection_excludes_racers_that_run_out_of_time():
     race.limit = 1
     race.run()
     assert all(row.points == 0 for row in series.projected_leaders(4))
+
+
+def test_player_executes_dp_purchase_and_collects_route_pickup():
+    from src.resources import recommend
+    from src.routing import plan_route
+
+    circuit = small_circuit(laps=1)
+    for edge in circuit.graph.edges.values():
+        circuit.graph.block_edge(edge.id)
+    # The only feasible route requires one pickup and a purchase at station 3.
+    circuit.graph.add_edge(Edge(8, 4, 3, 1, 1, 15, directed=True))
+    circuit.graph.add_edge(Edge(9, 3, 2, 1, 1, 30, directed=True))
+    for edge_id, fuel in [(1, 30), (6, 15), (3, 30)]:
+        circuit.graph.unblock_edge(edge_id)
+        circuit.graph.edges[edge_id].fuel_cost = fuel
+    race = Race(circuit, demo_events=False, roster=((1, "You", "player"),))
+    route = plan_route(race.graph, race.models["Balanced"], 0, 0, 0)
+    rec = recommend(race.graph, route)
+    assert rec.dp.ids == (4,)
+    assert rec.purchases() == [(3, 3, 20)]
+    assert race.prepare_player_plan(route)
+    race.run()
+    racer = race.racers[0]
+    assert racer.finish == pytest.approx(route.time + 3)
+    assert racer.fuel == pytest.approx(0)
+    assert racer.nitro == 2
+
+
+def test_blocked_planned_edge_falls_back_without_restarting():
+    from src.routing import plan_route
+
+    race = Race(small_circuit(), demo_events=False)
+    route = plan_route(race.graph, race.models["Balanced"], 0, 0, 0)
+    assert race.prepare_player_plan(route)
+    race.events.schedule(0, "blockage", route.edges[0], True)
+    race.advance(0)
+    assert not race.player_plan
+    assert race.racers[0].transit.edge != route.edges[0]
+    assert race.racers[0].transit.start == 0

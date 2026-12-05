@@ -1,4 +1,5 @@
 """Discrete-event race clock, checkpoint progression and shared vehicle rules."""
+from collections import defaultdict, deque
 from copy import deepcopy
 from dataclasses import dataclass, field
 import math
@@ -127,6 +128,7 @@ class Race:
         self.limit = limit
         self.player_preset = player_preset
         self.auto_refuel = True
+        self.player_plan = deque()
         self.replans = 0
         self.finished = False
         self.stations = sorted(v.id for v in self.graph.vertices_of_type(FUEL_STATION))
@@ -253,24 +255,118 @@ class Race:
                 preferred = self.find(source, goal, "distance")
         return self._resource_route(racer, goal, preferred)
 
+    def prepare_player_plan(self, route):
+        """Translate the planner's purchases and pickups into a checked itinerary."""
+        from src.resources import recommend
+
+        self.player_plan.clear()
+        if route is None or not route.edges:
+            return False
+        laps = self.circuit.laps
+        if route.vertices[0] != route.vertices[-1] and laps > 1:
+            return False
+        recommendation = recommend(self.graph, route, laps=laps)
+        if not recommendation.feasible:
+            return False
+        vertices = list(route.vertices) + list(route.vertices[1:]) * (laps - 1)
+        edges = list(route.edges) * laps
+        stops = defaultdict(list)
+        for station, position, amount in recommendation.purchases():
+            stops[position].append((station, amount))
+        for pickup in recommendation.dp.ids:
+            if pickup in vertices:
+                continue
+            candidates = []
+            for position, vertex in enumerate(vertices[:-1]):
+                trip = self._service_detour(vertex, pickup)
+                if trip:
+                    candidates.append((trip[0].fuel + trip[1].fuel, position))
+            if candidates:
+                stops[min(candidates)[1]].append((pickup, 0))
+
+        actions = deque()
+        fuel = CAPACITY
+        for position, source in enumerate(vertices[:-1]):
+            for stop, amount in stops[position]:
+                if source != stop:
+                    trip = self._service_detour(source, stop)
+                    if trip is None:
+                        return False
+                    there, back = trip
+                    actions.extend(zip(there.vertices, there.vertices[1:], there.edges))
+                    fuel -= there.fuel
+                    if fuel < -EPSILON:
+                        return False
+                if amount:
+                    actions.append((stop, amount, None))
+                    fuel = min(CAPACITY, fuel + amount)
+                if source != stop:
+                    actions.extend(zip(back.vertices, back.vertices[1:], back.edges))
+                    fuel -= back.fuel
+                    if fuel < -EPSILON:
+                        return False
+            actions.append((source, vertices[position + 1], edges[position]))
+            fuel -= fuel_for(self.graph.edges[edges[position]])
+            if fuel < -EPSILON:
+                return False
+        self.player_plan = actions
+        return True
+
+    def _service_detour(self, source, stop):
+        there = self.find(source, stop, "fuel")
+        back = self.find(stop, source, "fuel")
+        if there and back:
+            interior = there.vertices[1:] + back.vertices[:-1]
+            if not set(interior).intersection(self.targets):
+                return there, back
+        return None
+
+    def _planned_departure(self, racer):
+        if racer.strategy != "player" or not self.player_plan:
+            return None
+        source, target, edge_id = self.player_plan[0]
+        if source == racer.vertex and self.auto_refuel and not racer.refuel_requested:
+            if edge_id is None:
+                vertex = self.graph.vertices[source]
+                if vertex.type == FUEL_STATION and vertex.active and not racer.refueled_this_visit:
+                    self.player_plan.popleft()
+                    amount = min(target, BUY_LIMIT, CAPACITY - racer.fuel)
+                    if amount > EPSILON:
+                        self._refuel(racer, amount)
+                        return True
+                    return self._planned_departure(racer)
+            else:
+                for edge, neighbor in self.graph.neighbors(source):
+                    if edge.id == edge_id and neighbor == target and fuel_for(edge) <= racer.fuel + EPSILON:
+                        return evaluate_route(self.graph, self.models[self.player_preset],
+                                              [source, target], [edge_id])
+        self.player_plan.clear()
+        return None
+
+    def _refuel(self, racer, amount):
+        racer.fuel += amount
+        racer.refuel_requested = False
+        racer.refueled_this_visit = True
+        racer.service_until = self.clock + STOP_TIME
+
     def _depart(self, racer):
         vertex = self.graph.vertices[racer.vertex]
         if racer.vertex == self._goal(racer):
             self._visit(racer)
             if racer.done:
                 return
-        route = self._plan(racer)
-        if (vertex.type == FUEL_STATION and vertex.active and not racer.refueled_this_visit
+        planned = self._planned_departure(racer)
+        if planned is True:
+            return
+        route = planned or self._plan(racer)
+        if (planned is None and vertex.type == FUEL_STATION and vertex.active and not racer.refueled_this_visit
                 and racer.fuel < CAPACITY - EPSILON):
             auto = racer.strategy != "player" or self.auto_refuel
             goal_path = self.find(racer.vertex, self._goal(racer), "fuel")
             # Above the normal threshold, buy only for fuel recovery.
             recovery = (not goal_path or racer.fuel < goal_path.fuel + BUY_LIMIT)
             if racer.refuel_requested or (auto and (racer.fuel < CAPACITY / 4 or recovery)):
-                racer.fuel += min(BUY_LIMIT, CAPACITY - racer.fuel)
-                racer.refuel_requested = False
-                racer.refueled_this_visit = True
-                racer.service_until = self.clock + STOP_TIME
+                self._refuel(racer, min(BUY_LIMIT, CAPACITY - racer.fuel))
                 return
         if not route or not route.edges:
             racer.route = ()
@@ -300,6 +396,8 @@ class Race:
             # Protect fuel feasibility. An active charge can run out while stopped.
             racer.service_until = racer.boost_until
             return
+        if planned:
+            self.player_plan.popleft()
         racer.fuel = max(0, racer.fuel - cost * (1 + fraction))
         boosted = base_time * fraction / speed
         duration = max(EPSILON, base_time * (1 - fraction) + boosted)
